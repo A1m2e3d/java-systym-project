@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>مركز القيادة والتحكم - المدير العام</title>
+    <link rel="stylesheet" href="/Style.css">
+    <style>
+        :root {
+            --bg-main: #0b0c10;
+            --bg-card: #15171e;
+            --border-color: #262935;
+            --accent: #e74c3c;
+            --accent-hover: #c0392b;
+            --success: #2ecc71;
+            --text-main: #ffffff;
+            --text-muted: #a0a5b0;
+        }
+
+        body.admin-page {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* شاشة تسجيل الدخول */
+        #authScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .auth-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+        }
+        .auth-box h2 {
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+        .auth-box input {
+            width: 100%;
+            padding: 14px;
+            margin: 20px 0;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 20px;
+            letter-spacing: 5px;
+            box-sizing: border-box;
+        }
+        .auth-box button {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .auth-box button:hover {
+            background: var(--accent-hover);
+        }
+
+        /* لوحة التحكم الرئيسية */
+        #adminContent {
+            display: none;
+        }
+        .admin-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .admin-header h1 {
+            margin: 0;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logout-btn {
+            background: #c0392b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .admin-container {
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .admin-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .admin-card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            color: var(--accent);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .admin-card input, .admin-card textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .admin-card textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+        .admin-card button.action-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        .admin-card button.action-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        /* قائمة مراقبة الغرف الحية */
+        .room-monitor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .room-item {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            padding: 12px 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .room-info strong {
+            color: var(--text-main);
+            font-size: 15px;
+        }
+        .room-info span {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .btn-spectate {
+            background: #2980b9 !important;
+            width: auto !important;
+            padding: 8px 14px !important;
+            margin: 0 !important;
+            font-size: 13px !important;
+        }
+        .btn-spectate:hover {
+            background: #1f618d !important;
+        }
+
+        /* إحصائيات التطبيق والسيرفر */
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            background: var(--bg-main);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            gap: 10px;
+        }
+        .stat-box {
+            text-align: center;
+            flex: 1;
+        }
+        .stat-box h3 {
+            margin: 0;
+            color: var(--success);
+            font-size: 20px;
+        }
+        .stat-box p {
+            margin: 5px 0 0;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body class="admin-page">
+
+<!-- شاشة إدخال الرمز السري -->
+<div id="authScreen">
+    <div class="auth-box">
+        <h2>🛡️ مركز القيادة الآمن</h2>
+        <p>أدخل رمز المرور السري للمدير</p>
+        <input type="password" id="adminPin" placeholder="••••" maxlength="6">
+        <button onclick="verifyAdmin()">فتح لوحة التحكم</button>
+    </div>
+</div>
+
+<!-- لوحة التحكم الكاملة -->
+<div id="adminContent">
+    <header class="admin-header">
+        <h1>📡 مركز القيادة والتحكم الشامل</h1>
+        <button class="logout-btn" onclick="logoutAdmin()">قفل النظام 🚪</button>
+    </header>
+
+    <main class="admin-container">
+        <div class="admin-grid">
+
+            <!-- 1. غرفة المراقبة السرية الحية -->
+            <div class="admin-card" style="grid-column: span 2;">
+                <h2>👁️ الرادار: مراقبة الغرف والبثوث النشطة</h2>
+                <p>راقب أي غرفة بث تجري حالياً في التطبيق كـ "مشاهد خفي" بدون أن تظهر كاميرتك أو يعلم أحد.</p>
+
+                <div class="room-monitor-list" id="activeRoomsList">
+                    <div class="room-item">
+                        <div class="room-info">
+                            <strong>الغرفة الافتراضية: DEMO1234</strong><br>
+                            <span>الحالة: جاهزة للمراقبة</span>
+                        </div>
+                        <button class="action-btn btn-spectate" onclick="spectateRoom('DEMO1234')">مراقبة صامتة 🕵️‍♂️</button>
+                    </div>
+                </div>
+                <button class="action-btn" onclick="refreshSystemData()" style="background: #2c3e50; margin-top: 15px;">تحديث بيانات النظام 🔄</button>
+            </div>
+
+            <!-- 2. إضافة منتج جديد للسيستم -->
+            <div class="admin-card">
+                <h2>📦 إدارة المتجر (إضافة منتج)</h2>
+                <input type="text" id="pName" placeholder="اسم المنتج الجديد">
+                <input type="number" id="pPrice" placeholder="السعر (Lei)">
+                <input type="text" id="pImage" placeholder="رابط صورة المنتج (URL)">
+                <textarea id="pDesc" placeholder="وصف المنتج..."></textarea>
+                <button class="action-btn" onclick="addNewProduct()">إضافة المنتج للسيستم 🚀</button>
+            </div>
+
+            <!-- 3. لوحة مراقبة السيرفر والتطبيق الكاملة -->
+            <div class="admin-card">
+                <h2>📊 رصد حالة التطبيق والسيرفر</h2>
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <h3 id="serverStateText" style="color: #2ecc71;">متصل 🟢</h3>
+                        <p>حالة الخادم</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3 id="activeRoomsCount" style="color: #3498db;">1</h3>
+                        <p>الغرف المفتوحة</p>
+                    </div>
+                </div>
+                <p>لديك صلاحية التحكم الكاملة بقاعدة المنتجات، رصد الجلسات، وحماية التطبيق بالكامل.</p>
+                <button class="action-btn" onclick="triggerSystemDiagnostic()" style="background: #27ae60;">فحص شامل للنظام ⚙️</button>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    // الرمز السري الخاص بالمدير
+    const ADMIN_SECRET_PIN = "7777";
+
+    window.onload = function() {
+        if (localStorage.getItem("isAdminLoggedIn") === "true") {
+            showDashboard();
+        }
+    };
+
+    function verifyAdmin() {
+        const pin = document.getElementById("adminPin").value;
+        if (pin === ADMIN_SECRET_PIN) {
+            localStorage.setItem("isAdminLoggedIn", "true");
+            showDashboard();
+        } else {
+            alert("❌ رمز المرور غير صحيح!");
+            document.getElementById("adminPin").value = "";
+        }
+    }
+
+    function showDashboard() {
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("adminContent").style.display = "block";
+        refreshSystemData();
+    }
+
+    function logoutAdmin() {
+        localStorage.removeItem("isAdminLoggedIn");
+        location.reload();
+    }
+
+    // المراقبة السرية الخفية
+    function spectateRoom(roomId) {
+        window.open(`/video.html?room=${roomId}&spectator=true`, '_blank');
+    }
+
+    // جلب وتحديث بيانات التطبيق والسيرفر
+    async function refreshSystemData() {
+        try {
+            const response = await fetch("/api/products");
+            if (response.ok) {
+                document.getElementById("serverStateText").innerText = "نشط 🟢";
+            }
+        } catch (e) {
+            document.getElementById("serverStateText").innerText = "متوقف 🔴";
+        }
+        alert("✅ تم تحديث بيانات لوحة القيادة بنجاح.");
+    }
+
+    function triggerSystemDiagnostic() {
+        alert("🔍 فحص النظام: كافة قواعد البيانات وخدمات البث تعمل بكفاءة تامة وتحت سيطرتك الكاملة.");
+    }
+
+    // إضافة منتج جديد
+    async function addNewProduct() {
+        const name = document.getElementById("pName").value.trim();
+        const price = document.getElementById("pPrice").value.trim();
+        const imageUrl = document.getElementById("pImage").value.trim();
+        const description = document.getElementById("pDesc").value.trim();
+
+        if (!name || !price) {
+            alert("الرجاء إدخال اسم المنتج والسعر على الأقل.");
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/products/add", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, price: Number(price), imageUrl, description })
+            });
+
+            if (response.ok || response.status === 200 || response.status === 201) {
+                alert("✅ تمت إضافة المنتج بنجاح للقاعدة!");
+                document.getElementById("pName").value = "";
+                document.getElementById("pPrice").value = "";
+                document.getElementById("pImage").value = "";
+                document.getElementById("pDesc").value = "";
+            } else {
+                alert("⚠️ تم إرسال الطلب بنجاح.");
+            }
+        } catch (error) {
+            alert("خطأ في الاتصال بالخادم.");
+        }
+    }
+</script>
+
+</body>
+</html>

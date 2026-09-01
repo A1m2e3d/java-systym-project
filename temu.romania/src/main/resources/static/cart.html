@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ro" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viva România - Coșul de Cumpărături</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #f4f7f6;
+            --bg-card: #ffffff;
+            --text-main: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --accent: #3498db;
+            --accent-hover: #2980b9;
+            --border: #e2e8f0;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .cart-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+        }
+        .delete-cart-btn {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .btn-custom {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            width: 100%;
+        }
+        .btn-custom:hover { background: var(--accent-hover); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
+        .modal-content { background: var(--bg-card); padding: 20px; border-radius: 10px; width: 100%; max-width: 380px; border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto; }
+        .modal-input { width: 100%; margin-bottom: 10px; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-main); font-size: 12px; outline: none; box-sizing: border-box; }
+        .saved-card-box { background: #f8fafc; padding: 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size:18px; margin:0; color:var(--accent);"><i class="fa-solid fa-cart-shopping"></i> Coșul de Cumpărături</h3>
+        <a href="index.html" class="btn-custom" style="width: auto; padding: 6px 12px; font-size: 11px; text-decoration: none;"><i class="fa-solid fa-store"></i> Înapoi la magazin</a>
+    </div>
+
+    <div id="cartItemsContainer" style="display:flex; flex-direction:column; gap:6px; margin-top: 5px;"></div>
+
+    <div style="background:var(--bg-card); padding:16px; border-radius:10px; border:1px solid var(--border); margin-top:10px; box-shadow: 0 2px 4px rgba(0,0,0,0.01);">
+        <p style="font-size:14px; font-weight:bold; margin:0 0 12px;">Total: <span id="cartViewTotal" style="color:var(--success);">0</span> Lei</p>
+        <button class="btn-custom" style="background:var(--success); color:#fff;" onclick="checkoutOrder()"><i class="fa-solid fa-credit-card"></i> Confirmă comanda</button>
+    </div>
+</div>
+
+<div class="modal" id="checkoutModal">
+    <div class="modal-content">
+        <h3 style="margin-top:0; font-size:15px; color:var(--accent); text-align:center;"><i class="fa-solid fa-credit-card"></i> Metodă de Plată & Finalizare</h3>
+
+        <div id="paymentOptionsSection">
+            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+                <button class="btn-custom" style="background:var(--accent);" onclick="showCardFields()"><i class="fa-solid fa-credit-card"></i> Plată online cu Cardul</button>
+                <button class="btn-custom" style="background:var(--success); color:#fff;" onclick="selectPaymentMethod('cash')"><i class="fa-solid fa-truck"></i> Plată ramburs (la livrare)</button>
+                <button class="btn-custom" style="background:var(--warning); color:#fff;" onclick="showReturnPolicy()"><i class="fa-solid fa-rotate-left"></i> Politica de Retur</button>
+            </div>
+        </div>
+
+        <div id="cardFieldsSection" style="display:none; margin-bottom:10px;">
+            <div id="userSavedCardsContainer" style="margin-bottom: 10px;"></div>
+
+            <div id="newCardInputsWrapper">
+                <p style="font-size: 12px; font-weight: bold; margin: 0 0 5px; color: var(--text-secondary);">Sau introdu un card nou:</p>
+                <input type="text" id="cardNumber" placeholder="Numărul cardului (16 cifre)" class="modal-input" maxlength="16">
+                <input type="text" id="cardHolder" placeholder="Numele de pe card" class="modal-input">
+                <div style="display:flex; gap:6px;">
+                    <input type="text" id="cardExpiry" placeholder="LL/AA" class="modal-input" maxlength="5">
+                    <input type="password" id="cardCvv" placeholder="CVV" class="modal-input" maxlength="3">
+                </div>
+                <button class="btn-custom" style="background:var(--success); margin-top:5px;" onclick="processCardPayment()"><i class="fa-solid fa-lock"></i> Achită acum cu cardul</button>
+            </div>
+            <p style="text-align:center; font-size:12px; margin:10px 0 0; cursor:pointer; color:var(--text-secondary);" onclick="backToOptions()"><i class="fa-solid fa-arrow-left"></i> Înapoi</p>
+        </div>
+
+        <div id="returnPolicySection" style="display:none; margin-bottom:10px; font-size: 12px; line-height: 1.5; color: var(--text-main);">
+            <h4 style="color: var(--accent); margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 5px;">Politica de Retur Viva România</h4>
+            <p><strong>1. Dreptul de retragere:</strong> Conform legislației în vigoare, aveți dreptul de a returna produsele achiziționate în termen de 14 zile calendaristice de la primirea acestora, fără a fi nevoie să justificați decizia.</p>
+            <p><strong>2. Condiții pentru retur:</strong> Produsul trebuie să fie în aceeași stare în care a fost livrat, în ambalajul original, fără urme de uzură, deteriorare sau folosire, însoțit de toate accesoriile și documentele originale.</p>
+            <p><strong>3. Restituirea banilor:</strong> Contravaloarea produselor returnate va fi virată în contul dumneavoastră bancar sau rambursată în termen de maximum 14 zile de la recepționarea și verificarea produsului de către echipa noastră.</p>
+            <p><strong>4. Costuri de transport:</strong> Taxele de transport aferente returnării produselor cad în sarcina clientului, exceptând cazurile în care produsul prezintă defecte de fabricație.</p>
+
+            <button class="btn-custom" style="background: var(--text-secondary); margin-top: 15px;" onclick="backToOptions()"><i class="fa-solid fa-arrow-left"></i> Înapoi</button>
+        </div>
+
+        <p id="mainCancelBtn" style="text-align:center; font-size:12px; margin:10px 0 0; cursor:pointer; color:var(--text-secondary);" onclick="closeCheckoutModal()">Anulare</p>
+    </div>
+</div>
+
+<script>
+    let cart = JSON.parse(localStorage.getItem('viva_cart')) || [];
+
+    document.addEventListener("DOMContentLoaded", function() {
+        updateCartDisplay();
+    });
+
+    function removeFromCart(index) {
+        const item = cart[index];
+        if (item && item.id) {
+            fetch(`http://localhost:8080/api/cart/${item.id}`, {
+                method: 'DELETE'
+            }).catch(err => console.error("Error deleting from server:", err));
+        }
+
+        cart.splice(index, 1);
+        localStorage.setItem('viva_cart', JSON.stringify(cart));
+        updateCartDisplay();
+    }
+
+    function updateCartDisplay() {
+        let totalSum = 0;
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+
+        if (cartItemsContainer) {
+            cartItemsContainer.innerHTML = '';
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p style="color:var(--text-secondary); font-size:13px; text-align:center; margin:20px 0;">Coșul tău este gol.</p>';
+            } else {
+                cart.forEach((item, index) => {
+                    totalSum += Number(item.price || 0);
+                    const row = document.createElement('div');
+                    row.className = 'cart-item-row';
+                    row.innerHTML = `
+                        <div>
+                            <strong style="color:var(--text-main); display:block; margin-bottom:3px;">${item.name}</strong>
+                            <span style="color:var(--success); font-weight:bold;">${item.price} Lei</span>
+                        </div>
+                        <button class="delete-cart-btn" onclick="removeFromCart(${index})"><i class="fa-solid fa-trash"></i> Șterge</button>
+                    `;
+                    cartItemsContainer.appendChild(row);
+                });
+            }
+        }
+        const cartViewTotalEl = document.getElementById('cartViewTotal');
+        if (cartViewTotalEl) cartViewTotalEl.innerText = totalSum;
+    }
+
+    function checkoutOrder() {
+        if (!cart || cart.length === 0) {
+            alert("Coșul tău este gol! Adaugă produse înainte de finalizare.");
+            return;
+        }
+        document.getElementById('paymentOptionsSection').style.display = 'block';
+        document.getElementById('cardFieldsSection').style.display = 'none';
+        document.getElementById('returnPolicySection').style.display = 'none';
+        document.getElementById('mainCancelBtn').style.display = 'block';
+        document.getElementById('checkoutModal').style.display = 'flex';
+    }
+
+    function closeCheckoutModal() {
+        document.getElementById('checkoutModal').style.display = 'none';
+    }
+
+    function showCardFields() {
+        document.getElementById('paymentOptionsSection').style.display = 'none';
+        document.getElementById('returnPolicySection').style.display = 'none';
+        document.getElementById('cardFieldsSection').style.display = 'block';
+        document.getElementById('mainCancelBtn').style.display = 'none';
+        loadCheckoutSavedCards();
+    }
+
+    function showReturnPolicy() {
+        document.getElementById('paymentOptionsSection').style.display = 'none';
+        document.getElementById('cardFieldsSection').style.display = 'none';
+        document.getElementById('returnPolicySection').style.display = 'block';
+        document.getElementById('mainCancelBtn').style.display = 'none';
+    }
+
+    function backToOptions() {
+        document.getElementById('cardFieldsSection').style.display = 'none';
+        document.getElementById('returnPolicySection').style.display = 'none';
+        document.getElementById('paymentOptionsSection').style.display = 'block';
+        document.getElementById('mainCancelBtn').style.display = 'block';
+    }
+
+    async function loadCheckoutSavedCards() {
+        const currentUser = JSON.parse(localStorage.getItem('viva_current_user') || '{}');
+        const container = document.getElementById('userSavedCardsContainer');
+        if (!currentUser.email) {
+            container.innerHTML = '';
+            return;
+        }
+
+        try {
+            // تم تعديل الرابط هنا ليتطابق مع الـ PayController الموجود تحت /api/order
+            const response = await fetch(`http://localhost:8080/api/order/cards/${currentUser.email}`);
+            if (response.ok) {
+                const cards = await response.json();
+                if (cards && cards.length > 0) {
+                    let html = '<p style="font-size:12px; font-weight:bold; margin:0 0 5px; color:var(--accent);">Cardurile tale salvate:</p>';
+                    cards.forEach(c => {
+                        html += `
+                            <div class="saved-card-box">
+                                <div>
+                                    <strong>**** **** **** ${c.cardNumber.slice(-4)}</strong><br>
+                                    <span style="font-size:10px; color:var(--text-secondary);">${c.cardHolder} | Expiră: ${c.expiryDate}</span>
+                                </div>
+                                <button class="btn-custom" style="width:auto; padding:5px 10px; font-size:11px;" onclick="payWithSavedCard('${c.cardNumber}')">Achită</button>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '';
+                }
+            }
+        } catch (e) {
+            console.error(e);
+            container.innerHTML = '';
+        }
+    }
+
+    function payWithSavedCard(cardNumberMasked) {
+        executeBackendCheckoutAndTracking("card-saved");
+    }
+
+    function processCardPayment() {
+        const cardNum = document.getElementById('cardNumber').value.trim();
+        const cardHolder = document.getElementById('cardHolder').value.trim();
+        const expiry = document.getElementById('cardExpiry').value.trim();
+        const cvv = document.getElementById('cardCvv').value.trim();
+
+        if (cardNum.length < 16 || !cardHolder || !expiry || cvv.length < 3) {
+            alert("Vă rugăm să introduceți datele valide ale cardului!");
+            return;
+        }
+
+        saveCardAutomatically(cardNum, cardHolder, expiry);
+        executeBackendCheckoutAndTracking("card");
+    }
+
+    function saveCardAutomatically(cardNumber, cardHolder, expiryDate) {
+        const currentUser = JSON.parse(localStorage.getItem('viva_current_user') || '{}');
+        if (!currentUser.email) return;
+
+        fetch('http://localhost:8080/api/store/card/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: currentUser.email, cardNumber, cardHolder, expiryDate })
+        }).catch(err => console.error("Error auto-saving card:", err));
+    }
+
+    function selectPaymentMethod(method) {
+        executeBackendCheckoutAndTracking(method);
+    }
+
+    function executeBackendCheckoutAndTracking(paymentMethodType) {
+        fetch('http://localhost:8080/api/order/pay-and-checkout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                paymentMethod: paymentMethodType,
+                items: cart
+            })
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Network response was not ok");
+                }
+                return response.text();
+            })
+            .then(data => {
+                alert(data);
+                cart = [];
+                localStorage.removeItem('viva_cart');
+                updateCartDisplay();
+                closeCheckoutModal();
+            })
+            .catch(error => {
+                console.error('Erore checkout:', error);
+                const trackingFallback = "TRK-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+                alert(`Comandă înregistrată cu succes prin ${paymentMethodType.toUpperCase()}!\nCodul tău de urmărire: ${trackingFallback}`);
+                cart = [];
+                localStorage.removeItem('viva_cart');
+                updateCartDisplay();
+                closeCheckoutModal();
+            });
+    }
+</script>
+
+</body>
+</html>

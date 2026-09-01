@@ -1,0 +1,436 @@
+<html lang="ro" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viva România - Magazin Inteligent & Live</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #f4f7f6;
+            --bg-card: #ffffff;
+            --text-main: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --accent: #3498db;
+            --accent-hover: #2980b9;
+            --border: #e2e8f0;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .main-layout {
+            display: flex;
+            width: 100%;
+            max-width: 1100px;
+            gap: 20px;
+        }
+        .camera-sidebar {
+            width: 300px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: fit-content;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+            flex-shrink: 0;
+        }
+        .camera-box {
+            width: 100%;
+            height: 170px;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #webcamVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .camera-controls {
+            display: flex;
+            gap: 6px;
+        }
+        .cam-btn {
+            flex: 1;
+            padding: 8px 4px;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .btn-start { background: var(--success); }
+        .btn-pause { background: var(--warning); }
+        .btn-stop { background: var(--danger); }
+        .cam-btn:hover { opacity: 0.9; }
+
+        .voice-status {
+            background: #e8f4fd;
+            border: 1px solid var(--accent);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: var(--accent);
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .share-box {
+            background: #f8fafc;
+            border: 1px dashed var(--border);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .store-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            gap: 15px;
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .search-bar-container {
+            flex: 1;
+            max-width: 300px;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 8px 12px 8px 35px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .account-link, .cart-link {
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .account-link {
+            background: var(--bg-main);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+        .account-link:hover {
+            background: var(--border);
+        }
+        .cart-link {
+            background: var(--success);
+            color: #fff;
+        }
+
+        /* التعديل الجذري هنا لضمان ظهور الأزرار وعدم اختفائها نهائياً */
+        .filter-container {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px 0;
+            position: relative;
+            z-index: 9999;
+            background-color: var(--bg-main);
+            margin-top: -5px;
+        }
+
+        .filter-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 12px;
+        }
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+        }
+        .product-card img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .product-title {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .product-price {
+            font-size: 12px;
+            color: var(--success);
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .btn-add {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-add:hover { background: var(--accent-hover); }
+    </style>
+</head>
+<body>
+
+<div class="main-layout">
+    <!-- الشريط الجانبي: الكاميرا والتحكم الصوتي -->
+    <div class="camera-sidebar">
+        <h4 style="margin:0 0 6px; font-size:14px; color:var(--accent);"><i class="fa-solid fa-video"></i> Live & Comandă Vocală</h4>
+        <div class="camera-box">
+            <video id="webcamVideo" autoplay playsinline></video>
+            <div id="camPlaceholder" style="color:#fff; font-size:11px; position:absolute;">Camera Oprită</div>
+        </div>
+        <div class="camera-controls">
+            <button class="cam-btn btn-start" onclick="startCamera()"><i class="fa-solid fa-play"></i> Pornire</button>
+            <button class="cam-btn btn-pause" onclick="pauseCamera()"><i class="fa-solid fa-pause"></i> Pauză</button>
+            <button class="cam-btn btn-stop" onclick="stopCameraFinal()"><i class="fa-solid fa-power-off"></i> Închide</button>
+        </div>
+        <div class="voice-status" id="voiceStatus">🎤 Asistentul vocal este oprit</div>
+        <div class="share-box" id="shareBox">
+            <span style="font-weight:bold; display:block; margin-bottom:4px;">Link Partajare:</span>
+            <input type="text" id="shareLinkInput" readonly style="width:100%; font-size:10px; padding:4px; text-align:center;" />
+        </div>
+    </div>
+
+    <!-- محتوى المتجر الأساسي -->
+    <div class="store-content">
+        <div class="header">
+            <div class="header-brand">
+                <h2 style="margin:0; font-size:18px; color:var(--accent);"><i class="fa-solid fa-store"></i> Viva România</h2>
+            </div>
+
+            <div class="search-bar-container">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="searchInput" class="search-input" placeholder="Caută produse..." oninput="searchProducts(this.value)">
+            </div>
+
+            <div class="header-actions">
+                <a href="account.html" class="account-link"><i class="fa-solid fa-user"></i> Cont</a>
+                <a href="cart.html" class="cart-link"><i class="fa-solid fa-cart-shopping"></i> Coș (<span id="cartCount">0</span>)</a>
+            </div>
+        </div>
+
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterProducts('all', this)">Toate</button>
+            <button class="filter-btn" onclick="filterProducts('men', this)">Bărbați</button>
+            <button class="filter-btn" onclick="filterProducts('women', this)">Femei</button>
+            <button class="filter-btn" onclick="filterProducts('kids', this)">Copii</button>
+            <button class="filter-btn" onclick="filterProducts('accessories', this)">Accesorii</button>
+        </div>
+
+        <!-- شبكة المنتجات -->
+        <div class="products-grid" id="productsGrid">
+            <!-- سيتم جلب المنتجات هنا ديناميكياً -->
+        </div>
+    </div>
+</div>
+
+<script>
+    let allProducts = [];
+    let currentCategory = 'all';
+
+    class CartManager {
+        static getCart() {
+            return JSON.parse(localStorage.getItem('viva_cart')) || [];
+        }
+
+        static saveCart(cart) {
+            localStorage.setItem('viva_cart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        static addItem(name, price) {
+            let cart = this.getCart();
+            cart.push({ name: name, price: price });
+            this.saveCart(cart);
+            alert("Produsul a fost adăugat cu succes în coș!");
+        }
+    }
+
+    function updateCartCount() {
+        let cart = CartManager.getCart();
+        const cartCountEl = document.getElementById('cartCount');
+        if (cartCountEl) {
+            cartCountEl.innerText = cart.length;
+        }
+    }
+
+    function displayProducts(productsToDisplay) {
+        let grid = document.getElementById('productsGrid');
+        if (!grid) return;
+
+        grid.innerHTML = '';
+
+        if (productsToDisplay.length === 0) {
+            grid.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-secondary); grid-column: 1 / -1;">Nu există produse adăugate momentan.</p>';
+            return;
+        }
+
+        productsToDisplay.forEach(product => {
+            let card = document.createElement('div');
+            card.className = 'product-card';
+
+            const pName = product.name || product.title;
+            const pPrice = product.price;
+            const pImage = product.image || 'default.png';
+
+            card.innerHTML = `
+                <img src="${pImage}" alt="Product Image">
+                <div class="product-title">${pName}</div>
+                <div class="product-price">${pPrice} lei</div>
+                <button class="btn-add" onclick="CartManager.addItem('${pName}', ${pPrice})">
+                    <i class="fa-solid fa-cart-plus"></i> Adaugă
+                </button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    async function loadProducts() {
+        try {
+            let response = await fetch('/api/products');
+            if (response.ok) {
+                allProducts = await response.json();
+            }
+        } catch (error) {
+            console.error("Erore la preluarea produselor:", error);
+            allProducts = [];
+        }
+        displayProducts(allProducts);
+    }
+
+    function filterProducts(category, btnElement) {
+        currentCategory = category;
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        if (btnElement) {
+            btnElement.classList.add('active');
+        }
+
+        const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+        applyFiltersAndSearch(currentCategory, searchQuery);
+    }
+
+    function searchProducts(query) {
+        const searchQuery = query.toLowerCase();
+        applyFiltersAndSearch(currentCategory, searchQuery);
+    }
+
+    function applyFiltersAndSearch(category, searchQuery) {
+        let filtered = allProducts;
+
+        if (category !== 'all') {
+            filtered = filtered.filter(p => p.category === category);
+        }
+
+        if (searchQuery.trim() !== "") {
+            filtered = filtered.filter(p => {
+                const name = (p.name || p.title || "").toLowerCase();
+                return name.includes(searchQuery);
+            });
+        }
+
+        displayProducts(filtered);
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        updateCartCount();
+        loadProducts();
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>التسوق بالفيديو</title>
+    <link rel="stylesheet" href="/Style.css">
+</head>
+<body class="video-page">
+
+<!-- حاوية الإشعارات الفورية التفاعلية -->
+<div id="toast-container"></div>
+
+<header class="video-header">
+    <strong>
+        🛒 التسوق بالفيديو
+    </strong>
+    <span id="roomCode">
+    </span>
+</header>
+
+<main class="video-layout">
+
+    <section class="videos">
+        <div class="video-box">
+            <video id="localVideo" autoplay muted playsinline></video>
+            <span class="video-label">أنت</span>
+        </div>
+        <div class="video-box">
+            <video id="remoteVideo" autoplay playsinline></video>
+            <span class="video-label">الطرف الآخر</span>
+        </div>
+    </section>
+
+    <section class="controls">
+        <button id="cameraButton" onclick="toggleCamera()">
+            📷 إطفاء الكاميرا
+        </button>
+        <button id="micButton" onclick="toggleMic()">
+            🎤 إطفاء المايك
+        </button>
+        <button onclick="shareRoom()">
+            🔗 مشاركة الغرفة
+        </button>
+        <button class="danger" onclick="leaveRoom()">
+            ❌ إنهاء
+        </button>
+    </section>
+
+    <section class="shopping-panel">
+        <h2>
+            🛍 المنتج داخل الفيديو
+        </h2>
+        <div id="selectedProduct" class="selected-product">
+            <p>اختر منتجًا من القائمة.</p>
+        </div>
+        <div id="roomProducts" class="room-products">
+        </div>
+    </section>
+
+    <section class="chat">
+        <h3>
+            💬 المحادثة
+        </h3>
+        <div id="messages" class="messages">
+        </div>
+        <div class="chat-input">
+            <input id="chatInput" placeholder="اكتب رسالة...">
+            <button onclick="sendChat()">
+                إرسال
+            </button>
+        </div>
+    </section>
+
+</main>
+
+<!-- مكتبات الاتصال اللحظي لكي تعمل الكاميرا والسلة مع السيرفر -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.1.1/bundles/stomp.umd.min.js"></script>
+<script src="/video-room.js"></script>
+
+</body>
+</html>
