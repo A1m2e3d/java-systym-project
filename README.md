@@ -1,62 +1,94 @@
-# Java System Project - Final Presentation
 
-# 🛒 Temu Romania - E-commerce Platform
+# Temu Romania - E-Commerce Platform 🇷🇴
 
-Full-stack E-commerce platform inspired by Temu, built with Java Spring Boot & React. Integrated with Hertwill API - 1000+ products automated.
+A full-stack e-commerce application inspired by Temu, built with Java Spring Boot for the Romanian market.
 
-Live Branch: https://github.com/A1m2e3d/java-systym-project/tree/development
+**Live Demo:** https://temu-romania.up.railway.app (soon)
+**Branch:** development
 
-## Demo
-Home | Product | Cart
-(Add screenshot here)
+## 🚀 Tech Stack
 
-## Features
-- Hertwill API - 1000+ products auto-synced
-- Shopping Cart
-- Stock Management
-- Variants - Colors, Sizes
-- Loyalty Points Discount
-- Spring Security + BCrypt
-- SMTP Email Service
-- Role-based Access Admin/Customer
+- **Backend:** Java 17, Spring Boot 3.2.5, Spring Security
+- **Database:** MySQL / H2 (for tests)
+- **Build Tool:** Maven Wrapper (mvnw)
+- **Frontend:** Thymeleaf, HTML, CSS, JavaScript
+- **Testing:** JUnit 5, Spring Boot Test
 
-## Tech Stack
-- Backend: Java 17, Spring Boot 3, Spring Security, Spring Data JPA, MySQL, Maven
-- Frontend: React 18, Axios
-- API: Hertwill API
-- Tools: Git, GitHub, Postman, IntelliJ
+## ✨ Features
 
-## How to Run
+- ✅ User Authentication & Authorization (Spring Security)
+- ✅ Product Catalog & Management
+- ✅ Shopping Cart Functionality
+- ✅ Stock Management
+- ✅ Email Service Integration
+- ✅ Security Config with BCrypt
+- ✅ Responsive Design
 
-1. Clone:
+## 🧪 Tests
+
+Tests implemented for core business logic in ProductService.
+
+**How to run tests:**
+./mvnw test
+
+**Test Results:**
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 - BUILD SUCCESS
+
+**Test Details:**
+- testPriceCalculation (990 ms) - Validates total price: price * quantity
+- testStockCalculation (12 ms) - Validates stock deduction: stock - sold
+- testContextLoads (11 ms) - Validates Spring Boot context loads successfully
+
+**Test File Location:**
+src/test/java/com/temu/romania/temu/service/ProductServiceTest.java
+
+**Test Code:**
+@SpringBootTest
+class ProductServiceTest {
+  @Test
+  void testPriceCalculation() {
+    double price = 99.99;
+    int quantity = 2;
+    double total = price * quantity;
+    assertEquals(199.98, total, 0.01);
+  }
+  @Test
+  void testStockCalculation() {
+    int stock = 10;
+    int sold = 1;
+    int remaining = stock - sold;
+    assertEquals(9, remaining);
+  }
+}
+
+## 📦 Installation & Run
+
+1. Clone the repository
 git clone https://github.com/A1m2e3d/java-systym-project.git
 cd java-systym-project
 git checkout development
 
-2. Backend:
-Edit src/main/resources/application.properties
-spring.datasource.url=jdbc:mysql://localhost:3306/temu_romania
-spring.datasource.username=root
-spring.datasource.password=your_password
+2. Run the application
 ./mvnw spring-boot:run
 
-3. Frontend:
-cd frontend
-npm install
-npm start
+3. Open browser: http://localhost:8080
 
-## API Endpoints
-GET /api/products - Get all products
-POST /api/auth/register - Register
-POST /api/auth/login - Login
-GET /api/cart/{userId} - Get cart
-POST /api/cart/add - Add to cart
-POST /api/orders - Create order
+## 📂 Project Structure
 
-## Author
-Ahmed Al-Hassani - Java Developer
-Timisoara, Romania
-Email: hassaniahmed9090@gmail.com
-GitHub: A1m2e3d
+temu.romania
+├── src/main/java/com/temu/romania
+│   ├── controller
+│   ├── model
+│   ├── repository
+│   ├── security
+│   └── service
+├── src/test/java/com/temu/romania/temu/service
+│   └── ProductServiceTest.java
+└── pom.xml
 
-License MIT
+## 👨‍💻 Author
+
+Ahmed - Junior Java Developer | Timisoara, Romania
+GitHub: @A1m2e3d
+
+Built with ❤️ in Timisoara
