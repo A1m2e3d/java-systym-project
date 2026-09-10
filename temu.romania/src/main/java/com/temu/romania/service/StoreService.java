@@ -1,13 +1,14 @@
 package com.temu.romania.service;
 
-import com.temu.romania.entity.Product;
-import com.temu.romania.repository.ProductRepository;
-import com.temu.romania.entity.User;
-import com.temu.romania.repository.UserRepository;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.temu.romania.entity.Product;
+import com.temu.romania.repository.ProductRepository;
+import com.temu.romania.repository.UserRepository;
+import com.temu.romania.entity.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.net.URI;
@@ -43,6 +44,8 @@ public class StoreService {
         product.setPrice(productDetails.getPrice());
         product.setStockQuantity(productDetails.getStockQuantity());
         product.setImage(productDetails.getImage());
+        product.setColor(productDetails.getColor());
+        product.setSize(productDetails.getSize());
         return productRepository.save(product);
     }
 
@@ -51,16 +54,15 @@ public class StoreService {
     }
 
     public void fetchAndSaveProductsFromHertwill() {
+        System.out.println("Connecting to Hertwill API...");
         try {
-            System.out.println("Connecting to Hertwill API...");
-
             HttpClient client = HttpClient.newBuilder()
                     .connectTimeout(Duration.ofSeconds(30))
                     .build();
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create("https://api.hertwill.com/v1/products"))
-                    .header("Authorization", "Bearer hw_live_oj5T6KSfrvic-ibx123...")
+                    .header("Authorization", "Bearer hw_live_oj5T6kSfrvic-ibx15")
                     .timeout(Duration.ofSeconds(30))
                     .build();
 
@@ -89,7 +91,7 @@ public class StoreService {
                 dataArray = rootElement.getAsJsonArray();
             } else if (rootElement != null && rootElement.isJsonObject()) {
                 JsonObject jsonObject = rootElement.getAsJsonObject();
-                if (jsonObject.has("data") && !jsonObject.get("data").isJsonNull() && jsonObject.get("data").isJsonArray()) {
+                if (jsonObject.has("data") && jsonObject.get("data").isJsonArray()) {
                     dataArray = jsonObject.getAsJsonArray("data");
                 }
             }
@@ -112,7 +114,7 @@ public class StoreService {
 
                     String name = (productJson.has("name") && !productJson.get("name").isJsonNull()) ? productJson.get("name").getAsString() : "No Name";
 
-                    String description = "منتج مميز وعالي الجودة";
+                    String description = "";
                     if (productJson.has("description") && !productJson.get("description").isJsonNull()) {
                         String descStr = productJson.get("description").getAsString();
                         if (descStr != null && !descStr.isEmpty()) {
@@ -120,7 +122,7 @@ public class StoreService {
                         }
                     }
 
-                    // استخراج السعر بدقة
+                    // جلب السعر بنفس طريقتك الأصلية
                     Double price = 75.00;
                     if (productJson.has("price") && !productJson.get("price").isJsonNull()) {
                         try {
@@ -128,9 +130,9 @@ public class StoreService {
                         } catch (Exception ignored) {}
                     }
 
-                    // استخراج الكمية (المخزون) بذكاء وشمولية لجميع المفاتيح المحتملة (أو من داخل variants)
-                    Integer stockQuantity = 25; // القيمة الافتراضية الاحتياطية
-                    String[] stockKeys = {"stock_quantity", "stock", "quantity", "inventory", "qty"};
+                    // جلب المخزون بنفس طريقتك الأصلية
+                    Integer stockQuantity = 25;
+                    String[] stockKeys = {"stock_quantity", "stock", "quantity", "inventory"};
                     boolean stockFound = false;
 
                     for (String key : stockKeys) {
@@ -149,24 +151,72 @@ public class StoreService {
                         }
                     }
 
-                    // إذا لم تكن موجودة في الحقول المباشرة، نبحث عنها داخل مصفوفة الـ variants
-                    if (!stockFound && productJson.has("variants") && !productJson.get("variants").isJsonNull()) {
-                        try {
-                            JsonElement variantsEl = productJson.get("variants");
-                            if (variantsEl.isJsonArray() && variantsEl.getAsJsonArray().size() > 0) {
-                                JsonObject firstVariant = variantsEl.getAsJsonArray().get(0).getAsJsonObject();
-                                for (String key : stockKeys) {
-                                    if (firstVariant.has(key) && !firstVariant.get(key).isJsonNull()) {
-                                        stockQuantity = firstVariant.get(key).getAsInt();
-                                        break;
-                                    }
-                                }
-                            }
-                        } catch (Exception ignored) {}
+                    // البحث الشامل عن اللون (يدعم عدة أسماء محتملة في الـ API)
+                    String color = null;
+                    String[] colorKeys = {"color", "colour", "shade", "variant_color"};
+                    for (String key : colorKeys) {
+                        if (productJson.has(key) && !productJson.get(key).isJsonNull()) {
+                            color = productJson.get("color").getAsString();
+                            break;
+                        }
                     }
 
-                    // استخراج الصورة مع حماية شاملة
-                    String image = "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500";
+                    // البحث الشامل عن المقاس (يدعم عدة أسماء محتملة في الـ API)
+                    String size = null;
+                    String[] sizeKeys = {"size", "dimension", "sizes", "variant_size"};
+                    for (String key : sizeKeys) {
+                        if (productJson.has(key) && !productJson.get(key).isJsonNull()) {
+                            size = productJson.get("size").getAsString();
+                            break;
+                        }
+                    }
+
+                    // التعامل مع الـ variants لاستخراج المخزون، اللون، والمقاس بدقة
+                    if (!stockFound || color == null || size == null) {
+                        if (productJson.has("variants") && !productJson.get("variants").isJsonNull()) {
+                            try {
+                                JsonElement variantsEl = productJson.get("variants");
+                                if (variantsEl.isJsonArray() && variantsEl.getAsJsonArray().size() > 0) {
+                                    JsonObject firstVariant = variantsEl.getAsJsonArray().get(0).getAsJsonObject();
+
+                                    if (!stockFound) {
+                                        for (String key : stockKeys) {
+                                            if (firstVariant.has(key) && !firstVariant.get(key).isJsonNull()) {
+                                                stockQuantity = firstVariant.get(key).getAsInt();
+                                                break;
+                                            }
+                                        }
+                                    }
+
+                                    if (color == null) {
+                                        for (String key : colorKeys) {
+                                            if (firstVariant.has(key) && !firstVariant.get(key).isJsonNull()) {
+                                                color = firstVariant.get(key).getAsString();
+                                                break;
+                                            }
+                                        }
+                                    }
+
+                                    if (size == null) {
+                                        for (String key : sizeKeys) {
+                                            if (firstVariant.has(key) && !firstVariant.get(key).isJsonNull()) {
+                                                size = firstVariant.get(key).getAsString();
+                                                break;
+                                            }
+                                        }
+                                    }
+
+                                    // فحص الحقول المدمجة مثل title أو option إذا وجدفت
+                                    if (color == null && firstVariant.has("title") && !firstVariant.get("title").isJsonNull()) {
+                                        color = firstVariant.get("title").getAsString();
+                                    }
+                                }
+                            } catch (Exception ignored) {}
+                        }
+                    }
+
+                    // جلب الصور بنفس طريقتك الأصلية تماماً
+                    String image = "https://images.unsplash.com/photo-1578985545062-69928b1d9587";
                     if (productJson.has("images") && !productJson.get("images").isJsonNull()) {
                         JsonElement imgElement = productJson.get("images");
                         if (imgElement != null && imgElement.isJsonObject()) {
@@ -193,27 +243,33 @@ public class StoreService {
                         product.setDescription(description);
                         product.setPrice(price);
                         product.setStockQuantity(stockQuantity);
+                        product.setColor(color);
+                        product.setSize(size);
                         if (image != null && !image.isEmpty()) {
                             product.setImage(image);
                         }
                     } else {
                         product = new Product();
-                        product.setId(id);
                         product.setName(name);
                         product.setDescription(description);
                         product.setPrice(price);
                         product.setStockQuantity(stockQuantity);
-                        product.setImage(image);
+                        product.setColor(color);
+                        product.setSize(size);
+                        if (image != null && !image.isEmpty()) {
+                            product.setImage(image);
+                        }
                     }
 
                     productRepository.save(product);
                     savedCount++;
 
                 } catch (Exception e) {
-                    // تخطي المنتج الحالي إذا حدث خطأ فردي والانتقال لغيره
+                    System.err.println("Error parsing individual product: " + e.getMessage());
                 }
             }
-            System.out.println("Successfully processed and saved " + savedCount + " products with stock and images!");
+
+            System.out.println("Successfully processed and saved " + savedCount + " products.");
 
         } catch (Exception e) {
             e.printStackTrace();

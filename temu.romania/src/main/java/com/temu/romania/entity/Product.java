@@ -18,14 +18,20 @@ public class Product {
     private Double price;
     private Integer stockQuantity;
 
+    // الحقول الجديدة المضافة للألوان والمقاسات
+    private String color;
+    private String size;
+
     public Product() {}
 
-    public Product(String name, String description,String image, Double price, Integer stockQuantity) {
+    public Product(String name, String description, String image, Double price, Integer stockQuantity, String color, String size) {
         this.name = name;
         this.description = description;
         this.price = price;
         this.stockQuantity = stockQuantity;
         this.image = image;
+        this.color = color;
+        this.size = size;
     }
 
     public Long getId() { return id; }
@@ -42,6 +48,14 @@ public class Product {
 
     public Integer getStockQuantity() { return stockQuantity; }
     public void setStockQuantity(Integer stockQuantity) { this.stockQuantity = stockQuantity; }
+
     public String getImage() { return image; }
     public void setImage(String image) { this.image = image; }
+
+    // دوال Getters و Setters للحقول الجديدة
+    public String getColor() { return color; }
+    public void setColor(String color) { this.color = color; }
+
+    public String getSize() { return size; }
+    public void setSize(String size) { this.size = size; }
 }

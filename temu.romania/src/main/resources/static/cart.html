@@ -136,45 +136,42 @@
     </div>
 </div>
 
-<script>
-    let cart = JSON.parse(localStorage.getItem('viva_cart')) || [];
+<!-- استدعاء ملف مدير السلة أولاً -->
+<script src="/cart-manager.js"></script>
 
-    document.addEventListener("DOMContentLoaded", function() {
-        updateCartDisplay();
+<script>
+    document.addEventListener("DOMContentLoaded", async function() {
+        await updateCartDisplay();
     });
 
-    function removeFromCart(index) {
-        const item = cart[index];
-        if (item && item.id) {
-            fetch(`http://localhost:8080/api/cart/${item.id}`, {
-                method: 'DELETE'
-            }).catch(err => console.error("Error deleting from server:", err));
-        }
-
-        cart.splice(index, 1);
-        localStorage.setItem('viva_cart', JSON.stringify(cart));
-        updateCartDisplay();
+    async function removeFromCart(itemId) {
+        await CartManager.removeItem(itemId);
+        await updateCartDisplay();
     }
 
-    function updateCartDisplay() {
+    async function updateCartDisplay() {
+        let cart = await CartManager.getCart();
         let totalSum = 0;
         const cartItemsContainer = document.getElementById('cartItemsContainer');
 
         if (cartItemsContainer) {
             cartItemsContainer.innerHTML = '';
-            if (cart.length === 0) {
+            if (!cart || cart.length === 0) {
                 cartItemsContainer.innerHTML = '<p style="color:var(--text-secondary); font-size:13px; text-align:center; margin:20px 0;">Coșul tău este gol.</p>';
             } else {
-                cart.forEach((item, index) => {
+                cart.forEach((item) => {
                     totalSum += Number(item.price || 0);
+                    const itemName = item.name || item.title || "Produs fără nume";
+                    const itemId = item.id || item.productId;
+
                     const row = document.createElement('div');
                     row.className = 'cart-item-row';
                     row.innerHTML = `
                         <div>
-                            <strong style="color:var(--text-main); display:block; margin-bottom:3px;">${item.name}</strong>
+                            <strong style="color:var(--text-main); display:block; margin-bottom:3px;">${itemName}</strong>
                             <span style="color:var(--success); font-weight:bold;">${item.price} Lei</span>
                         </div>
-                        <button class="delete-cart-btn" onclick="removeFromCart(${index})"><i class="fa-solid fa-trash"></i> Șterge</button>
+                        <button class="delete-cart-btn" onclick="removeFromCart('${itemId}')"><i class="fa-solid fa-trash"></i> Șterge</button>
                     `;
                     cartItemsContainer.appendChild(row);
                 });
@@ -184,7 +181,8 @@
         if (cartViewTotalEl) cartViewTotalEl.innerText = totalSum;
     }
 
-    function checkoutOrder() {
+    async function checkoutOrder() {
+        let cart = await CartManager.getCart();
         if (!cart || cart.length === 0) {
             alert("Coșul tău este gol! Adaugă produse înainte de finalizare.");
             return;
@@ -231,7 +229,6 @@
         }
 
         try {
-            // تم تعديل الرابط هنا ليتطابق مع الـ PayController الموجود تحت /api/order
             const response = await fetch(`http://localhost:8080/api/order/cards/${currentUser.email}`);
             if (response.ok) {
                 const cards = await response.json();
@@ -293,7 +290,9 @@
         executeBackendCheckoutAndTracking(method);
     }
 
-    function executeBackendCheckoutAndTracking(paymentMethodType) {
+    async function executeBackendCheckoutAndTracking(paymentMethodType) {
+        let cart = await CartManager.getCart();
+
         fetch('http://localhost:8080/api/order/pay-and-checkout', {
             method: 'POST',
             headers: {
@@ -304,26 +303,29 @@
                 items: cart
             })
         })
-            .then(response => {
+            .then(async response => {
                 if (!response.ok) {
                     throw new Error("Network response was not ok");
                 }
                 return response.text();
             })
-            .then(data => {
+            .then(async data => {
                 alert(data);
-                cart = [];
+                let clientId = localStorage.getItem('viva_user_id') || 'guest';
+                // تفريغ السلة من قاعدة البيانات أو محلياً
+                try {
+                    await fetch(`/api/cart/clear/${clientId}`, { method: 'DELETE' });
+                } catch(e) {}
                 localStorage.removeItem('viva_cart');
-                updateCartDisplay();
+                await updateCartDisplay();
                 closeCheckoutModal();
             })
-            .catch(error => {
+            .catch(async error => {
                 console.error('Erore checkout:', error);
                 const trackingFallback = "TRK-" + Math.random().toString(36).substring(2, 10).toUpperCase();
                 alert(`Comandă înregistrată cu succes prin ${paymentMethodType.toUpperCase()}!\nCodul tău de urmărire: ${trackingFallback}`);
-                cart = [];
                 localStorage.removeItem('viva_cart');
-                updateCartDisplay();
+                await updateCartDisplay();
                 closeCheckoutModal();
             });
     }

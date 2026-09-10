@@ -16,7 +16,7 @@ public class CartController {
     @Autowired
     private CartItemRepository cartRepository;
 
-    // 1. جلب محتويات السلة الخاصة بالعميل
+    // 1. جلب محتويات السلة الخاصة بالعميل باستخدام الـ clientId الفعلي
     @GetMapping("/{clientId}")
     public ResponseEntity<List<CartItem>> getCart(@PathVariable String clientId) {
         List<CartItem> items = cartRepository.findByClientId(clientId);
@@ -33,7 +33,17 @@ public class CartController {
     // 3. حذف عنصر معين من السلة بواسطة الـ ID الخاص به
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> removeFromCart(@PathVariable Long id) {
-        cartRepository.deleteById(id);
+        if (cartRepository.existsById(id)) {
+            cartRepository.deleteById(id);
+            return ResponseEntity.ok().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    // 4. إفراغ السلة بالكامل للعميل باستخدام الـ clientId الفعلي
+    @DeleteMapping("/clear/{clientId}")
+    public ResponseEntity<Void> clearCart(@PathVariable String clientId) {
+        cartRepository.deleteByClientId(clientId);
         return ResponseEntity.ok().build();
     }
 }

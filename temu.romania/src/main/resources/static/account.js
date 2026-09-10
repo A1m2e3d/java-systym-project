@@ -8,6 +8,7 @@ function switchScreen(screenId) {
 
 async function handleRegister() {
     const name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone') ? document.getElementById('regPhone').value.trim() : ''; // جلب رقم الهاتف بأمان
     const city = document.getElementById('regCity').value.trim();
     const address = document.getElementById('regAddress').value.trim();
     const email = document.getElementById('regEmail').value.trim();
@@ -23,7 +24,16 @@ async function handleRegister() {
         return;
     }
 
-    const userData = { username: name, city, address, email, password };
+    // إرسال الاسم وصيغه المختلفة لضمان استقباله في قاعدة البيانات من قِبل الـ Backend
+    const userData = {
+        name: name,
+        username: name,
+        phone: phone,
+        city,
+        address,
+        email,
+        password
+    };
 
     try {
         const response = await fetch('http://localhost:8080/api/user/register', {
@@ -36,7 +46,7 @@ async function handleRegister() {
             const resultText = await response.text();
             alert(`Bun venit la Viva România, ${name}!\n` + resultText);
 
-            const userObj = { name, email, city, address };
+            const userObj = { name, username: name, phone, email, city, address };
             localStorage.setItem('viva_current_user', JSON.stringify(userObj));
             loadProfileData(userObj);
             switchScreen('profileScreen');
@@ -172,7 +182,8 @@ document.addEventListener("click", async function(event) {
             if (response.ok) {
                 const dbUser = await response.json();
                 showContentArea("👤 Datele Contului Tău", `
-                    <p style="margin:5px 0;"><strong>Nume:</strong> ${dbUser.username || dbUser.name}</p>
+                    <p style="margin:5px 0;"><strong>Nume:</strong> ${dbUser.username || dbUser.name || 'N/A'}</p>
+                    <p style="margin:5px 0;"><strong>Telefon:</strong> ${dbUser.phone || 'N/A'}</p>
                     <p style="margin:5px 0;"><strong>Email:</strong> ${dbUser.email}</p>
                     <p style="margin:5px 0;"><strong>Oraș:</strong> ${dbUser.city || 'N/A'}</p>
                     <p style="margin:5px 0;"><strong>Adresă:</strong> ${dbUser.address || 'N/A'}</p>
@@ -215,7 +226,7 @@ document.addEventListener("click", async function(event) {
         `);
         loadUserSavedCards(currentUser.email);
     } else if (text.includes('Garanțiile')) {
-        showContentArea("🛡️ Garanții", "<p>Produsele beneficiază de garanție legalة.</p>");
+        showContentArea("🛡️ Garanții", "<p>Produsele beneficiază de garanție legală.</p>");
     } else if (text.includes('Review-urile')) {
         showContentArea("⭐ Review-uri", "<p>Nu aveți recenzii.</p>");
     } else if (text.includes('Adrese de livrare')) {
@@ -238,7 +249,6 @@ document.addEventListener("click", async function(event) {
             showContentArea("📦 Comenzile", "<p>Erore la preluare.</p>");
         }
     } else if (text.includes('Centru Returnări')) {
-        // مركز المسترجعات والطلبات باللغة الرومانية
         try {
             const response = await fetch(`http://localhost:8080/api/store/returns/${currentUser.email}`);
             if (response.ok) {
@@ -381,7 +391,7 @@ async function updatePasswordApi() {
 }
 
 async function updateAddressApi() {
-    const newAddress = document.getElementById('newAddressInput').value.trim();
+    const newAddress = document.getElementById('newAddressInput').value.trِim ? document.getElementById('newAddressInput').value.trim() : '';
     const currentUser = JSON.parse(localStorage.getItem('viva_current_user') || '{}');
     if (!newAddress) { alert("Introdu adresa!"); return; }
     try {

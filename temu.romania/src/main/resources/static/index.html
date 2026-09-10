@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ro" dir="ltr">
 <head>
     <meta charset="UTF-8">
@@ -24,6 +25,7 @@
             background-color: var(--bg-main);
             color: var(--text-main);
             padding: 20px;
+            padding-bottom: 90px;
             display: flex;
             justify-content: center;
         }
@@ -46,44 +48,37 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.01);
             flex-shrink: 0;
         }
-        .camera-box {
-            width: 100%;
-            height: 170px;
-            background: #000;
-            border-radius: 8px;
-            overflow: hidden;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        #webcamVideo {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .camera-controls {
-            display: flex;
-            gap: 6px;
-        }
-        .cam-btn {
-            flex: 1;
-            padding: 8px 4px;
+
+        .interactive-cam-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
             border: none;
-            border-radius: 6px;
-            font-size: 11px;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 14px;
             font-weight: bold;
             cursor: pointer;
-            color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+            transition: all 0.3s ease;
         }
-        .btn-start { background: var(--success); }
-        .btn-pause { background: var(--warning); }
-        .btn-stop { background: var(--danger); }
-        .cam-btn:hover { opacity: 0.9; }
+        .interactive-cam-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+            background: linear-gradient(135deg, #2980b9, #1f618d);
+        }
+        .interactive-cam-btn i {
+            font-size: 16px;
+            animation: pulse-cam 2s infinite;
+        }
+        @keyframes pulse-cam {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
 
         .voice-status {
             background: #e8f4fd;
@@ -103,7 +98,7 @@
             border-radius: 6px;
             font-size: 12px;
             text-align: center;
-            display: none;
+            display: block;
         }
 
         .store-content {
@@ -175,26 +170,18 @@
             color: var(--text-main);
             border: 1px solid var(--border);
         }
-        .account-link:hover {
-            background: var(--border);
-        }
         .cart-link {
             background: var(--success);
             color: #fff;
         }
 
-        /* التعديل الجذري هنا لضمان ظهور الأزرار وعدم اختفائها نهائياً */
         .filter-container {
             display: flex;
             gap: 8px;
             overflow-x: auto;
             padding: 10px 0;
-            position: relative;
-            z-index: 9999;
             background-color: var(--bg-main);
-            margin-top: -5px;
         }
-
         .filter-btn {
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -205,17 +192,16 @@
             font-size: 12px;
             font-weight: bold;
             white-space: nowrap;
-            transition: all 0.2s;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         .filter-btn.active, .filter-btn:hover {
             background: var(--accent);
             color: #fff;
             border-color: var(--accent);
         }
+
         .products-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
             gap: 12px;
         }
         .product-card {
@@ -227,10 +213,15 @@
             flex-direction: column;
             justify-content: space-between;
             box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .product-card:hover {
+            transform: translateY(-2px);
         }
         .product-card img {
             width: 100%;
-            height: 110px;
+            height: 120px;
             object-fit: cover;
             border-radius: 6px;
             margin-bottom: 8px;
@@ -246,7 +237,7 @@
             font-weight: bold;
             margin-bottom: 8px;
         }
-        .btn-add {
+        .btn-custom {
             background: var(--accent);
             color: #fff;
             border: none;
@@ -261,32 +252,121 @@
             justify-content: center;
             gap: 6px;
         }
-        .btn-add:hover { background: var(--accent-hover); }
+        .btn-custom:hover { background: var(--accent-hover); }
+
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 15px;
+        }
+        .modal-content {
+            background: #fff;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .color-thumbnail-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .color-thumbnail-option.selected {
+            border-color: var(--danger);
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .size-option {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .size-option.selected {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+        }
+
+        .bottom-navigation-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            border-top: 2px solid var(--border);
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0;
+            z-index: 10000;
+        }
+
+        .bottom-nav-item {
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .bottom-nav-item:hover {
+            background-color: var(--bg-main);
+            color: var(--accent);
+        }
+
+        .bottom-nav-item.cart-highlight {
+            background-color: var(--success);
+            color: #fff;
+        }
+
+        .bottom-nav-item.cart-highlight:hover {
+            background-color: #219653;
+        }
     </style>
 </head>
 <body>
 
 <div class="main-layout">
-    <!-- الشريط الجانبي: الكاميرا والتحكم الصوتي -->
     <div class="camera-sidebar">
         <h4 style="margin:0 0 6px; font-size:14px; color:var(--accent);"><i class="fa-solid fa-video"></i> Live & Comandă Vocală</h4>
-        <div class="camera-box">
-            <video id="webcamVideo" autoplay playsinline></video>
-            <div id="camPlaceholder" style="color:#fff; font-size:11px; position:absolute;">Camera Oprită</div>
-        </div>
-        <div class="camera-controls">
-            <button class="cam-btn btn-start" onclick="startCamera()"><i class="fa-solid fa-play"></i> Pornire</button>
-            <button class="cam-btn btn-pause" onclick="pauseCamera()"><i class="fa-solid fa-pause"></i> Pauză</button>
-            <button class="cam-btn btn-stop" onclick="stopCameraFinal()"><i class="fa-solid fa-power-off"></i> Închide</button>
-        </div>
+
+        <button class="interactive-cam-btn" onclick="openProCamera()">
+            <i class="fa-solid fa-video"></i> Pornire Cameră & Live
+        </button>
+
         <div class="voice-status" id="voiceStatus">🎤 Asistentul vocal este oprit</div>
         <div class="share-box" id="shareBox">
-            <span style="font-weight:bold; display:block; margin-bottom:4px;">Link Partajare:</span>
-            <input type="text" id="shareLinkInput" readonly style="width:100%; font-size:10px; padding:4px; text-align:center;" />
+            <span style="font-weight:bold; display:block; margin-bottom:4px;">Link Partajare Sesiune:</span>
+            <input type="text" id="shareLinkInput" readonly style="width:100%; font-size:10px; padding:4px; text-align:center; margin-bottom:6px;" />
+            <button onclick="copyShareLink()" style="background:var(--accent); color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer; width:100%;">Copiază Linkul</button>
         </div>
     </div>
 
-    <!-- محتوى المتجر الأساسي -->
     <div class="store-content">
         <div class="header">
             <div class="header-brand">
@@ -312,124 +392,462 @@
             <button class="filter-btn" onclick="filterProducts('accessories', this)">Accesorii</button>
         </div>
 
-        <!-- شبكة المنتجات -->
         <div class="products-grid" id="productsGrid">
-            <!-- سيتم جلب المنتجات هنا ديناميكياً -->
+            <p style="text-align:center; width:100%; color:var(--text-secondary); grid-column: 1 / -1;">Se încarcă produsele din baza de date...</p>
         </div>
     </div>
 </div>
 
+<div class="modal" id="productDetailModal">
+    <div class="modal-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 id="detailTitle" style="margin:0; font-size:15px; color:var(--text-main);"></h3>
+            <button onclick="closeProductModal()" style="background:none; border:none; font-size:18px; cursor:pointer; font-weight:bold;">&times;</button>
+        </div>
+
+        <img id="detailImage" src="" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
+        <p id="detailPrice" style="color:var(--success); font-weight:bold; font-size:15px; margin:0 0 10px;"></p>
+
+        <div style="margin-bottom:12px;">
+            <span id="selectedColorName" style="font-size:12px; font-weight:bold; display:block; margin-bottom:6px; color:var(--text-main);">Culoare</span>
+            <div id="detailColors" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;"></div>
+        </div>
+
+        <div style="margin-bottom:15px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:12px; font-weight:bold; color:var(--text-main);">Mărime</span>
+            </div>
+            <div id="detailSizes" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        </div>
+
+        <button class="btn-custom" onclick="confirmAddToCart()" style="background:var(--danger); padding: 12px; font-size: 14px; border-radius: 8px;"><i class="fa-solid fa-cart-plus"></i> Adaugă în coș</button>
+    </div>
+</div>
+
+<div class="modal" id="proCameraModal">
+    <div class="modal-content" style="max-width:600px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0; font-size:16px; color:var(--accent);">Prezentare Live & Produse Interactive</h3>
+            <button onclick="closeProCamera()" style="background:none; border:none; font-size:18px; cursor:pointer; font-weight:bold;">&times;</button>
+        </div>
+        <div style="display:flex; gap:15px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:250px; background:#000; height:220px; border-radius:8px; overflow:hidden; position:relative;">
+                <video id="proCamStream" autoplay playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+            </div>
+            <div style="width:200px; max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;" id="proCamProductsList"></div>
+        </div>
+        <!-- الأزرار باللون الأحمر واللغة الرومانية -->
+        <div style="margin-top: 15px; display: flex; gap: 8px;">
+            <button class="cam-btn btn-start" onclick="startVoiceRecognition()" style="flex:1; padding:10px; border:none; border-radius:6px; font-weight:bold; color:#fff; cursor:pointer; background: var(--danger);"><i class="fa-solid fa-microphone"></i> Activează Vocea</button>
+            <button class="cam-btn btn-stop" onclick="closeProCamera()" style="flex:1; padding:10px; border:none; border-radius:6px; font-weight:bold; color:#fff; cursor:pointer; background: var(--danger);"><i class="fa-solid fa-power-off"></i> Închide</button>
+        </div>
+    </div>
+</div>
+
+<!-- الشريط السفلي باللغة الرومانية بالكامل -->
+<nav class="bottom-navigation-bar">
+    <a href="index.html" class="bottom-nav-item">
+        <i class="fa-solid fa-house"></i> Acasă
+    </a>
+    <a href="account.html" class="bottom-nav-item">
+        <i class="fa-solid fa-user"></i> Cont
+    </a>
+    <a href="cart.html" class="bottom-nav-item cart-highlight">
+        <i class="fa-solid fa-cart-shopping"></i> Coș (<span id="bottomCartCount">0</span>)
+    </a>
+</nav>
+
 <script>
-    let allProducts = [];
+    let products = [];
+    let proStream = null;
+    let recognition = null;
     let currentCategory = 'all';
+    let isCameraRunning = false; // تمت الإضافه لدعم حالة استمرار الميكروفون عند تشغيل الكاميرا
+
+    let activeProduct = null;
+    let selectedColor = '';
+    let selectedSize = '';
 
     class CartManager {
-        static getCart() {
+        static async getCart() {
+            try {
+                let clientId = localStorage.getItem('viva_user_id') || 'guest';
+                let response = await fetch(`/api/cart/${clientId}`);
+                if (response.ok) {
+                    let cartData = await response.json();
+                    return cartData || [];
+                }
+            } catch (error) {
+                console.error("Erore la preluarea coșului:", error);
+            }
             return JSON.parse(localStorage.getItem('viva_cart')) || [];
         }
 
-        static saveCart(cart) {
+        static async saveCartToLocalStorage(cart) {
             localStorage.setItem('viva_cart', JSON.stringify(cart));
             updateCartCount();
         }
 
-        static addItem(name, price) {
-            let cart = this.getCart();
-            cart.push({ name: name, price: price });
-            this.saveCart(cart);
-            alert("Produsul a fost adăugat cu succes în coș!");
+        static async addItem(productId, name, price, size = "Standard", color = "Standard", imageUrl = "", quantity = 1) {
+            let clientId = localStorage.getItem('viva_user_id') || 'guest';
+
+            let cartItem = {
+                clientId: clientId,
+                productId: String(productId),
+                name: `${name} (Mărime: ${size}, Culoare: ${color})`,
+                price: price,
+                imageUrl: imageUrl,
+                quantity: quantity
+            };
+
+            try {
+                let response = await fetch('/api/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cartItem)
+                });
+
+                if (response.ok) {
+                    updateCartCount();
+                    alert(`Adăugat în coș (${quantity}x): ${name}`);
+                }
+            } catch (error) {
+                console.error("Erore la adăugarea în baza de date:", error);
+                let cart = await this.getCart();
+                cart.push(cartItem);
+                this.saveCartToLocalStorage(cart);
+                alert(`Adăugat local (${quantity}x): ${name}`);
+            }
+        }
+
+        static async removeItem(cartItemId) {
+            try {
+                let response = await fetch(`/api/cart/${cartItemId}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    updateCartCount();
+                }
+            } catch (error) {
+                console.error("Erore la ștergerea elementului:", error);
+                let cart = await this.getCart();
+                cart = cart.filter(item => item.id !== cartItemId && item.productId !== String(cartItemId));
+                this.saveCartToLocalStorage(cart);
+                updateCartCount();
+            }
         }
     }
 
-    function updateCartCount() {
-        let cart = CartManager.getCart();
+    async function updateCartCount() {
+        let cart = await CartManager.getCart();
+        const count = cart.length;
+
         const cartCountEl = document.getElementById('cartCount');
         if (cartCountEl) {
-            cartCountEl.innerText = cart.length;
+            cartCountEl.innerText = count;
+        }
+
+        const bottomCartCountEl = document.getElementById('bottomCartCount');
+        if (bottomCartCountEl) {
+            bottomCartCountEl.innerText = count;
         }
     }
 
-    function displayProducts(productsToDisplay) {
-        let grid = document.getElementById('productsGrid');
-        if (!grid) return;
+    document.addEventListener("DOMContentLoaded", async function() {
+        updateCartCount();
+        await loadProductsFromDatabase();
+        generateShareLink();
+    });
 
+    async function loadProductsFromDatabase() {
+        try {
+            let response = await fetch('/api/products');
+            if (response.ok) {
+                let dbProducts = await response.json();
+                if (dbProducts && Array.isArray(dbProducts)) {
+                    products = dbProducts;
+                }
+            }
+        } catch (error) {
+            console.error("Erore la preluarea produselor:", error);
+        }
+        applyFiltersAndSearch(currentCategory, '');
+    }
+
+    function generateShareLink() {
+        const uniqueId = Math.random().toString(36).substring(2, 10);
+        const shareUrl = window.location.origin + window.location.pathname + "?session=" + uniqueId;
+        const shareInput = document.getElementById('shareLinkInput');
+        if (shareInput) {
+            shareInput.value = shareUrl;
+        }
+    }
+
+    function openProductDetails(product) {
+        activeProduct = product;
+        let colorList = product.colors && product.colors.length > 0 ? product.colors : [product.image || product.imageUrl || ''];
+
+        selectedColor = typeof colorList[0] === 'object' ? (colorList[0].name || colorList[0].image) : colorList[0];
+        selectedSize = product.sizes && product.sizes.length > 0 ? product.sizes[0] : 'Standard';
+
+        document.getElementById('detailTitle').innerText = product.name || product.title;
+        let initialImage = typeof colorList[0] === 'object' ? colorList[0].image : colorList[0];
+        document.getElementById('detailImage').src = initialImage || product.image || product.imageUrl || '';
+        document.getElementById('detailPrice').innerText = `${product.price} Lei`;
+        document.getElementById('selectedColorName').innerText = `Culoare: ${typeof colorList[0] === 'object' ? colorList[0].name : 'Standard'}`;
+
+        const colorsContainer = document.getElementById('detailColors');
+        colorsContainer.innerHTML = '';
+
+        colorList.forEach((col, idx) => {
+            let colImg = typeof col === 'object' ? col.image : col;
+            let colName = typeof col === 'object' ? col.name : `Culoare ${idx + 1}`;
+
+            const imgThumb = document.createElement('img');
+            imgThumb.src = colImg;
+            imgThumb.className = `color-thumbnail-option ${idx === 0 ? 'selected' : ''}`;
+            imgThumb.onclick = () => {
+                document.querySelectorAll('.color-thumbnail-option').forEach(el => el.classList.remove('selected'));
+                imgThumb.classList.add('selected');
+                document.getElementById('detailImage').src = colImg;
+                document.getElementById('selectedColorName').innerText = `Culoare: ${colName}`;
+                selectedColor = colName;
+            };
+            colorsContainer.appendChild(imgThumb);
+        });
+
+        const sizesContainer = document.getElementById('detailSizes');
+        sizesContainer.innerHTML = '';
+        if (product.sizes && product.sizes.length > 0) {
+            product.sizes.forEach((sz, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `size-option ${idx === 0 ? 'selected' : ''}`;
+                btn.innerText = sz;
+                btn.onclick = () => {
+                    document.querySelectorAll('.size-option').forEach(el => el.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    selectedSize = sz;
+                };
+                sizesContainer.appendChild(btn);
+            });
+        }
+
+        document.getElementById('productDetailModal').style.display = 'flex';
+    }
+
+    function closeProductModal() {
+        document.getElementById('productDetailModal').style.display = 'none';
+    }
+
+    async function confirmAddToCart() {
+        if (!activeProduct) return;
+        const pId = activeProduct.id || Math.random();
+        const pName = activeProduct.name || activeProduct.title;
+        const pPrice = activeProduct.price;
+        const pImage = document.getElementById('detailImage').src || activeProduct.image || activeProduct.imageUrl || '';
+
+        await CartManager.addItem(pId, pName, pPrice, selectedSize, selectedColor, pImage, 1);
+        closeProductModal();
+    }
+
+    function displayProducts(itemsToDisplay) {
+        const grid = document.getElementById('productsGrid');
+        if (!grid) return;
         grid.innerHTML = '';
 
-        if (productsToDisplay.length === 0) {
-            grid.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-secondary); grid-column: 1 / -1;">Nu există produse adăugate momentan.</p>';
+        if (!itemsToDisplay || itemsToDisplay.length === 0) {
+            grid.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-secondary); grid-column: 1 / -1;">Nu s-au găsit produse.</p>';
             return;
         }
 
-        productsToDisplay.forEach(product => {
-            let card = document.createElement('div');
+        itemsToDisplay.forEach(product => {
+            const card = document.createElement('div');
             card.className = 'product-card';
+            card.onclick = () => openProductDetails(product);
 
             const pName = product.name || product.title;
             const pPrice = product.price;
-            const pImage = product.image || 'default.png';
+            const pImage = product.image || product.imageUrl || '';
 
             card.innerHTML = `
-                <img src="${pImage}" alt="Product Image">
-                <div class="product-title">${pName}</div>
-                <div class="product-price">${pPrice} lei</div>
-                <button class="btn-add" onclick="CartManager.addItem('${pName}', ${pPrice})">
-                    <i class="fa-solid fa-cart-plus"></i> Adaugă
-                </button>
+                <div>
+                    <img src="${pImage}" alt="${pName}">
+                    <div class="product-title">${pName}</div>
+                    <div class="product-price">${pPrice} Lei</div>
+                </div>
+                <button class="btn-custom"><i class="fa-solid fa-eye"></i> Alege opțiuni</button>
             `;
             grid.appendChild(card);
         });
     }
 
-    async function loadProducts() {
-        try {
-            let response = await fetch('/api/products');
-            if (response.ok) {
-                allProducts = await response.json();
-            }
-        } catch (error) {
-            console.error("Erore la preluarea produselor:", error);
-            allProducts = [];
+    function copyShareLink() {
+        const shareInput = document.getElementById('shareLinkInput');
+        if (shareInput) {
+            shareInput.select();
+            navigator.clipboard.writeText(shareInput.value);
+            alert("Linkul a fost copiat în clipboard!");
         }
-        displayProducts(allProducts);
     }
 
     function filterProducts(category, btnElement) {
         currentCategory = category;
         document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-        if (btnElement) {
-            btnElement.classList.add('active');
-        }
+        if (btnElement) btnElement.classList.add('active');
 
-        const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+        const searchQuery = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase() : '';
         applyFiltersAndSearch(currentCategory, searchQuery);
     }
 
     function searchProducts(query) {
-        const searchQuery = query.toLowerCase();
-        applyFiltersAndSearch(currentCategory, searchQuery);
+        applyFiltersAndSearch(currentCategory, query.toLowerCase());
     }
 
     function applyFiltersAndSearch(category, searchQuery) {
-        let filtered = allProducts;
+        let filtered = products;
 
         if (category !== 'all') {
-            filtered = filtered.filter(p => p.category === category);
+            filtered = filtered.filter(p => {
+                let cat = (p.category || "").trim().toLowerCase();
+                let target = category.trim().toLowerCase();
+                return cat === target;
+            });
         }
 
         if (searchQuery.trim() !== "") {
             filtered = filtered.filter(p => {
-                const name = (p.name || p.title || "").toLowerCase();
-                return name.includes(searchQuery);
+                const name = (p.name || "").toLowerCase();
+                const title = (p.title || "").toLowerCase();
+                const cat = (p.category || "").toLowerCase();
+                return name.includes(searchQuery) || title.includes(searchQuery) || cat.includes(searchQuery);
             });
         }
 
         displayProducts(filtered);
     }
 
-    document.addEventListener("DOMContentLoaded", function() {
-        updateCartCount();
-        loadProducts();
-    });
+    function openProCamera() {
+        const modal = document.getElementById('proCameraModal');
+        if (modal) modal.style.display = 'flex';
+        generateShareLink();
+        isCameraRunning = true; // تعيين الحالة لتعمل مع نظام الاستماع
+
+        const listContainer = document.getElementById('proCamProductsList');
+        if (listContainer) {
+            listContainer.innerHTML = products.map(p => `
+                <div style="display:flex; align-items:center; gap:6px; background:#f8fafc; padding:6px; border-radius:6px; border:1px solid #e2e8f0;">
+                    <img src="${p.image || p.imageUrl}" style="width:35px; height:35px; object-fit:cover; border-radius:4px;">
+                    <div style="flex:1; overflow:hidden;">
+                        <div style="font-size:10px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name || p.title}</div>
+                        <div style="font-size:9px; color:var(--success); font-weight:bold;">${p.price} Lei</div>
+                    </div>
+                    <button onclick='openProductDetails(${JSON.stringify(p)})' style="background:#27ae60; color:#fff; border:none; border-radius:4px; padding:4px 8px; font-size:9px; cursor:pointer; font-weight:bold;">
+                        Alege
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        const proVideo = document.getElementById('proCamStream');
+        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+            .then(stream => {
+                proStream = stream;
+                if (proVideo) proVideo.srcObject = stream;
+                startVoiceRecognition(); // تفعيل الصوت تلقائياً مع فتح الكاميرا
+            })
+            .catch(e => console.error("Nu s-a putut porni previzualizarea live.", e));
+    }
+
+    function closeProCamera() {
+        const modal = document.getElementById('proCameraModal');
+        if (modal) modal.style.display = 'none';
+        isCameraRunning = false;
+        if (proStream) {
+            proStream.getTracks().forEach(t => t.stop());
+            proStream = null;
+        }
+        if (recognition) {
+            try {
+                recognition.onend = null;
+                recognition.stop();
+            } catch(e){}
+            recognition = null;
+        }
+        if (document.getElementById('voiceStatus')) {
+            document.getElementById('voiceStatus').innerText = "🎤 Asistentul vocal este oprit";
+        }
+    }
+
+    // --- دالة التعرف الصوتي المحسنة والمطورة مع الحفاظ على التوافق التام ---
+    function startVoiceRecognition() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            if (document.getElementById('voiceStatus')) document.getElementById('voiceStatus').innerText = "⚠️ Browserul nu suportă recunoașterea vocală";
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = 'ro-RO';
+        recognition.continuous = true;
+        recognition.interimResults = false;
+
+        recognition.onstart = function() {
+            if (document.getElementById('voiceStatus')) {
+                document.getElementById('voiceStatus').innerText = "🟢 Ascultare activă (ro-RO)... Rostiți comanda";
+            }
+        };
+
+        recognition.onresult = async function(event) {
+            const speechResult = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+            console.log("Comandă vocală capturată:", speechResult);
+            let currentCart = await CartManager.getCart();
+
+            // استخراج العدد المطلوب صوتياً (مثل două, trei, 2, 3...)
+            let quantity = 1;
+            if (speechResult.includes("două") || speechResult.includes("doi") || speechResult.includes("2")) quantity = 2;
+            else if (speechResult.includes("trei") || speechResult.includes("3")) quantity = 3;
+            else if (speechResult.includes("patru") || speechResult.includes("4")) quantity = 4;
+
+            products.forEach(async product => {
+                const productName = product.name || product.title;
+                const pNameLower = productName.toLowerCase();
+
+                if (speechResult.includes(pNameLower) || pNameLower.split(' ').some(word => word.length > 3 && speechResult.includes(word))) {
+                    // توسيع مرادفات الحذف في اللغة الرومانية
+                    if (speechResult.includes("șterge") || speechResult.includes("scoate") || speechResult.includes("elimină") || speechResult.includes("anulează")) {
+                        const itemToRemove = currentCart.find(item => (item.name || "").toLowerCase().includes(pNameLower));
+                        if (itemToRemove && (itemToRemove.id || itemToRemove.productId)) {
+                            await CartManager.removeItem(itemToRemove.id || itemToRemove.productId);
+                            alert(`Șters din coș (Vocal): ${productName}`);
+                        }
+                    } else {
+                        await CartManager.addItem(product.id, productName, product.price, "Standard", "Standard", product.image || product.imageUrl, quantity);
+                    }
+                }
+            });
+        };
+
+        recognition.onerror = function(event) {
+            console.error("Erore recunoaștere vocală:", event.error);
+        };
+
+        recognition.onend = function() {
+            // إعادة تشغيل الاستماع تلقائياً طالما أن الجلسة أو الكاميرا نشطة
+            if (isCameraRunning && recognition) {
+                try {
+                    recognition.start();
+                } catch (err) {
+                    console.error("Nu s-a putut reporni recunoașterea vocală:", err);
+                }
+            }
+        };
+
+        try {
+            recognition.start();
+        } catch (err) {
+            console.error("Erore pornire recunoaștere:", err);
+        }
+    }
 </script>
 
 </body>
