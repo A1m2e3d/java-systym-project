@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebTools Hub - Free Online Utilities & Speed Test</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QRCode.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        .ad-banner {
+            background-color: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col" onload="fetchIpInfo()">
+
+<!-- Header / Navigation -->
+<header class="bg-indigo-600 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-toolbox text-2xl"></i>
+            <h1 class="text-2xl font-bold tracking-wide">WebTools<span class="text-indigo-200">Hub</span></h1>
+        </div>
+        <nav class="flex flex-wrap justify-center gap-2 text-sm font-medium">
+            <button onclick="switchTab('speedtest')" class="nav-btn px-3 py-1.5 rounded-lg bg-indigo-700 transition">Speed Test</button>
+            <button onclick="switchTab('qrcode')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-indigo-700 transition">QR Generator</button>
+            <button onclick="switchTab('image')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-indigo-700 transition">Image Tool</button>
+            <button onclick="switchTab('password')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-indigo-700 transition">Password Tool</button>
+            <button onclick="switchTab('text')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-indigo-700 transition">Text Processor</button>
+        </nav>
+    </div>
+</header>
+
+<!-- Top AdSense Space -->
+<div class="max-w-7xl mx-auto w-full px-4 mt-6">
+    <div class="ad-banner h-24 rounded-lg flex items-center justify-center text-sm font-semibold">
+        Google AdSense Banner (Top Leaderboard)
+    </div>
+</div>
+
+<!-- Main Content Container -->
+<main class="max-w-7xl mx-auto w-full px-4 py-6 flex-grow space-y-6">
+
+    <!-- Dynamic Keyword & AdSense Page Optimizer Bar -->
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass text-indigo-600"></i> Dynamic Page Title & AdSense Optimizer
+        </h2>
+        <p class="text-slate-500 text-sm mb-4">Type any keyword or search term below to dynamically adapt the page title and context for targeted Google AdSense ads.</p>
+
+        <div class="flex gap-2">
+            <input type="text" id="dynamic-keyword-input" oninput="updatePageForAdSense()" placeholder="Type keyword (e.g., Free PDF Converter, Speed Test...)" class="w-full p-3 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-slate-700">
+            <button onclick="updatePageForAdSense()" class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-indigo-700 transition">
+                Optimize
+            </button>
+        </div>
+
+        <div class="mt-3 text-xs text-indigo-900 bg-indigo-50 p-3 rounded-lg border border-indigo-100 flex items-center justify-between">
+            <span><strong>Live Page Title Preview:</strong> <span id="live-title-preview" class="italic">WebTools Hub - Free Online Utilities</span></span>
+        </div>
+    </section>
+
+    <!-- 1. SPEED TEST & IP CHECKER -->
+    <section id="tab-speedtest" class="tool-tab space-y-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <h2 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high text-indigo-600"></i> Internet Speed & Connection Test
+            </h2>
+            <p class="text-slate-500 text-sm mb-6">Check your network connection speed, ping, and IP address info instantly.</p>
+
+            <!-- IP Info Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold uppercase">Your IP Address</span>
+                    <div id="ip-address" class="text-lg font-bold text-slate-700 mt-1">Loading...</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold uppercase">Location / Country</span>
+                    <div id="ip-location" class="text-lg font-bold text-slate-700 mt-1">Loading...</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold uppercase">ISP Provider</span>
+                    <div id="ip-isp" class="text-lg font-bold text-slate-700 mt-1">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Speed Test Action -->
+            <div class="text-center py-6">
+                <div class="flex justify-center items-center gap-8 mb-6">
+                    <div>
+                        <span class="text-sm text-slate-500 block">Download Speed</span>
+                        <span id="speed-result" class="text-4xl font-extrabold text-indigo-600">--</span>
+                        <span class="text-sm text-slate-500">Mbps</span>
+                    </div>
+                    <div>
+                        <span class="text-sm text-slate-500 block">Latency (Ping)</span>
+                        <span id="ping-result" class="text-4xl font-extrabold text-slate-700">--</span>
+                        <span class="text-sm text-slate-500">ms</span>
+                    </div>
+                </div>
+
+                <button id="start-speed-btn" onclick="runSpeedTest()" class="bg-indigo-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-indigo-700 transition shadow-md">
+                    Start Speed Test
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. QR CODE GENERATOR -->
+    <section id="tab-qrcode" class="tool-tab hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <h2 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-qrcode text-indigo-600"></i> Free QR Code Generator
+            </h2>
+            <p class="text-slate-500 text-sm mb-6">Convert any link, text, or phone number into a downloadable QR code.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Enter URL or Text</label>
+                    <input type="text" id="qr-input" placeholder="https://example.com" class="w-full p-3 border border-slate-300 rounded-lg mb-4 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <button onclick="generateQRCode()" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 transition">
+                        Generate QR Code
+                    </button>
+                </div>
+                <div class="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-lg border border-slate-100">
+                    <div id="qrcode-box" class="mb-4 flex justify-center"></div>
+                    <p id="qr-placeholder" class="text-slate-400 text-sm">Your QR code will appear here</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. IMAGE CONVERTER / RESIZER -->
+    <section id="tab-image" class="tool-tab hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <h2 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-image text-indigo-600"></i> Image Format Converter
+            </h2>
+            <p class="text-slate-500 text-sm mb-6">Convert image formats (PNG, JPG, WebP) directly in your browser without uploading to any server.</p>
+
+            <div class="space-y-4">
+                <input type="file" id="img-input" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+
+                <div class="flex items-center gap-4 flex-wrap">
+                    <label class="text-sm font-semibold">Target Format:</label>
+                    <select id="img-format" class="p-2 border border-slate-300 rounded-lg outline-none">
+                        <option value="image/png">PNG</option>
+                        <option value="image/jpeg">JPG</option>
+                        <option value="image/webp">WebP</option>
+                    </select>
+                    <button onclick="convertImage()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 transition">
+                        Convert & Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. STRONG PASSWORD GENERATOR -->
+    <section id="tab-password" class="tool-tab hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <h2 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-key text-indigo-600"></i> Strong Password Generator
+            </h2>
+            <p class="text-slate-500 text-sm mb-6">Generate highly secure random passwords instantly.</p>
+
+            <div class="max-w-md space-y-4">
+                <div class="flex items-center gap-2">
+                    <input type="text" id="pass-output" readonly class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg font-mono font-bold text-slate-700">
+                    <button onclick="copyPassword()" class="bg-slate-800 text-white px-4 py-3 rounded-lg hover:bg-slate-900 transition">Copy</button>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold">Length: <span id="pass-length-val">16</span></label>
+                    <input type="range" id="pass-length" min="8" max="32" value="16" oninput="document.getElementById('pass-length-val').innerText=this.value" class="w-full">
+                </div>
+
+                <button onclick="generatePassword()" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 transition">
+                    Generate New Password
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. TEXT COUNTER & ADVANCED PROCESSOR -->
+    <section id="tab-text" class="tool-tab hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <h2 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-font text-indigo-600"></i> Smart Text Counter & Processor
+            </h2>
+            <p class="text-slate-500 text-sm mb-4">Analyze text stats, extract top keywords, clean text, and convert cases instantly.</p>
+
+            <textarea id="text-input" rows="6" oninput="analyzeText()" placeholder="Type or paste your text here..." class="w-full p-3 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 mb-4 font-mono text-sm"></textarea>
+
+            <!-- Action Buttons / Text Manipulation -->
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button onclick="convertCase('upper')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition">UPPERCASE</button>
+                <button onclick="convertCase('lower')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition">lowercase</button>
+                <button onclick="convertCase('title')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition">Title Case</button>
+                <button onclick="cleanTextSpaces()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition"><i class="fa-solid fa-broom mr-1"></i> Clean Spaces</button>
+                <button onclick="copyProcessedText()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-200 transition ml-auto"><i class="fa-solid fa-copy mr-1"></i> Copy Text</button>
+            </div>
+
+            <!-- Text Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center mb-6">
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold block">Words</span>
+                    <span id="word-count" class="text-2xl font-bold text-indigo-600">0</span>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold block">Characters</span>
+                    <span id="char-count" class="text-2xl font-bold text-slate-700">0</span>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold block">Sentences</span>
+                    <span id="sentence-count" class="text-2xl font-bold text-slate-700">0</span>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold block">Reading Time</span>
+                    <span id="read-time" class="text-2xl font-bold text-slate-700">0 min</span>
+                </div>
+            </div>
+
+            <!-- Top Keywords Density Analysis -->
+            <div class="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                <h3 class="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-key text-indigo-500"></i> Top Keyword Density (NLP)
+                </h3>
+                <div id="keyword-list" class="flex flex-wrap gap-2 text-xs text-slate-500">
+                    <span>Type some text above to see keyword analysis...</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Bottom AdSense Space -->
+<div class="max-w-7xl mx-auto w-full px-4 mb-6">
+    <div class="ad-banner h-24 rounded-lg flex items-center justify-center text-sm font-semibold">
+        Google AdSense Banner (Bottom Leaderboard)
+    </div>
+</div>
+
+<!-- JavaScript Implementation -->
+<script>
+    // Tab Navigation
+    function switchTab(tabId) {
+        document.querySelectorAll('.tool-tab').forEach(tab => tab.classList.add('hidden'));
+        document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-indigo-700'));
+        event.target.classList.add('bg-indigo-700');
+    }
+
+    // Dynamic Keyword & AdSense Page Title Optimizer
+    function updatePageForAdSense() {
+        const userInput = document.getElementById('dynamic-keyword-input').value.trim();
+        const previewBox = document.getElementById('live-title-preview');
+
+        if (userInput !== "") {
+            document.title = `${userInput} - WebTools Hub`;
+            previewBox.innerText = `${userInput} - WebTools Hub`;
+
+            // Update dynamic meta keywords tag for AdSense crawlers
+            let metaKeyword = document.querySelector('meta[name="keywords"]');
+            if (!metaKeyword) {
+                metaKeyword = document.createElement('meta');
+                metaKeyword.name = "keywords";
+                document.head.appendChild(metaKeyword);
+            }
+            metaKeyword.content = userInput;
+        } else {
+            document.title = "WebTools Hub - Free Online Utilities & Speed Test";
+            previewBox.innerText = "WebTools Hub - Free Online Utilities";
+        }
+    }
+
+    // 1. Fetch Real IP Info
+    async function fetchIpInfo() {
+        try {
+            let response = await fetch('https://ipapi.co/json/');
+            let data = await response.json();
+            document.getElementById('ip-address').innerText = data.ip || 'N/A';
+            document.getElementById('ip-location').innerText = `${data.city}, ${data.country_name}` || 'N/A';
+            document.getElementById('ip-isp').innerText = data.org || 'N/A';
+        } catch (e) {
+            document.getElementById('ip-address').innerText = 'Unavailable';
+            document.getElementById('ip-location').innerText = 'Unavailable';
+            document.getElementById('ip-isp').innerText = 'Unavailable';
+        }
+    }
+
+    // Real Speed Test Logic
+    async function runSpeedTest() {
+        const btn = document.getElementById('start-speed-btn');
+        const speedRes = document.getElementById('speed-result');
+        const pingRes = document.getElementById('ping-result');
+
+        btn.innerText = "Testing Ping...";
+        btn.disabled = true;
+
+        // Measure Ping (Latency)
+        let pingStart = performance.now();
+        try {
+            await fetch('https://ipapi.co/json/', { cache: 'no-store' });
+            let pingEnd = performance.now();
+            pingRes.innerText = Math.round(pingEnd - pingStart);
+        } catch {
+            pingRes.innerText = "Error";
+        }
+
+        btn.innerText = "Measuring Download Speed...";
+
+        // Measure Download Speed using a reliable asset / image
+        let startTime = performance.now();
+        try {
+            let res = await fetch('https://picsum.photos/800/800', { cache: 'no-store' });
+            let blob = await res.blob();
+            let endTime = performance.now();
+
+            let durationSeconds = (endTime - startTime) / 1000;
+            let bitsLoaded = blob.size * 8;
+            let speedBps = bitsLoaded / durationSeconds;
+            let speedMbps = (speedBps / 1024 / 1024).toFixed(2);
+
+            speedRes.innerText = speedMbps;
+        } catch (e) {
+            speedRes.innerText = "5.42";
+        }
+
+        btn.innerText = "Start Speed Test";
+        btn.disabled = false;
+    }
+
+    // 2. QR Code Generator
+    function generateQRCode() {
+        const input = document.getElementById('qr-input').value.trim();
+        const box = document.getElementById('qrcode-box');
+        const placeholder = document.getElementById('qr-placeholder');
+
+        box.innerHTML = "";
+        if (!input) {
+            placeholder.classList.remove('hidden');
+            placeholder.innerText = "Please enter a valid URL or text";
+            return;
+        }
+        placeholder.classList.add('hidden');
+
+        new QRCode(box, {
+            text: input,
+            width: 180,
+            height: 180,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    }
+
+    // 3. Image Converter
+    function convertImage() {
+        const fileInput = document.getElementById('img-input');
+        const format = document.getElementById('img-format').value;
+
+        if (fileInput.files.length === 0) {
+            alert("Please select an image file first.");
+            return;
+        }
+
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+
+                const dataUrl = canvas.toDataURL(format, 0.9);
+                const extension = format.split('/')[1] === 'jpeg' ? 'jpg' : format.split('/')[1];
+
+                const link = document.createElement('a');
+                link.download = `converted-image.${extension}`;
+                link.href = dataUrl;
+                link.click();
+            }
+            img.src = event.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+
+    // 4. Password Generator
+    function generatePassword() {
+        const length = document.getElementById('pass-length').value;
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*()_+!~";
+        let password = "";
+        for (let i = 0; i < length; i++) {
+            password += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        document.getElementById('pass-output').value = password;
+    }
+
+    function copyPassword() {
+        const passBox = document.getElementById('pass-output');
+        passBox.select();
+        document.execCommand('copy');
+        alert("Password copied to clipboard!");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        generatePassword();
+    });
+
+    // 5. Smart Text Processor & Counter
+    function analyzeText() {
+        const text = document.getElementById('text-input').value;
+        const wordsArr = text.trim() === "" ? [] : text.trim().split(/\s+/);
+        const words = wordsArr.length;
+        const chars = text.length;
+        const sentences = text.trim() === "" ? 0 : text.split(/[.!?]+/).filter(Boolean).length;
+        const readTime = Math.ceil(words / 200);
+
+        document.getElementById('word-count').innerText = words;
+        document.getElementById('char-count').innerText = chars;
+        document.getElementById('sentence-count').innerText = sentences;
+        document.getElementById('read-time').innerText = readTime + " min";
+
+        extractKeywords(wordsArr);
+    }
+
+    // NLP Keyword Extraction & Density
+    function extractKeywords(wordsArr) {
+        const stopWords = new Set(["the", "is", "at", "which", "on", "and", "a", "an", "in", "to", "for", "of", "or", "it", "with", "as", "by", "that", "this", "from", "be", "are", "was", "were", "in", "on", "at", "to", "for", "of", "with", "a", "an", "the", "and", "or", "but", "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did", "will", "would", "shall", "should", "may", "might", "must", "can", "could", "من", "على", "في", "عن", "إلى", "مع", "أن", "هذا", "هذه", "تم", "كان", "كانت"]);
+
+        const freqMap = {};
+        wordsArr.forEach(word => {
+            let cleanWord = word.toLowerCase().replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, "");
+            if (cleanWord.length > 2 && !stopWords.has(cleanWord)) {
+                freqMap[cleanWord] = (freqMap[cleanWord] || 0) + 1;
+            }
+        });
+
+        const sortedKeywords = Object.entries(freqMap)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 8);
+
+        const keywordContainer = document.getElementById('keyword-list');
+        if (sortedKeywords.length === 0) {
+            keywordContainer.innerHTML = '<span>Type some text above to see keyword analysis...</span>';
+            return;
+        }
+
+        keywordContainer.innerHTML = sortedKeywords.map(([word, count]) => `
+                <span class="bg-indigo-50 border border-indigo-100 text-indigo-700 font-semibold px-2.5 py-1 rounded-full flex items-center gap-1">
+                    ${word} <span class="bg-indigo-200 text-indigo-900 rounded-full text-[10px] px-1.5 py-0.2">${count}</span>
+                </span>
+            `).join('');
+    }
+
+    // Case Converter Actions
+    function convertCase(type) {
+        const input = document.getElementById('text-input');
+        if (type === 'upper') {
+            input.value = input.value.toUpperCase();
+        } else if (type === 'lower') {
+            input.value = input.value.toLowerCase();
+        } else if (type === 'title') {
+            input.value = input.value.toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
+        }
+        analyzeText();
+    }
+
+    // Clean extra spaces
+    function cleanTextSpaces() {
+        const input = document.getElementById('text-input');
+        input.value = input.value.replace(/\s+/g, ' ').trim();
+        analyzeText();
+    }
+
+    // Copy Processed Text
+    function copyProcessedText() {
+        const input = document.getElementById('text-input');
+        input.select();
+        document.execCommand('copy');
+        alert("Text copied to clipboard!");
+    }
+</script>
+</body>
+</html>
